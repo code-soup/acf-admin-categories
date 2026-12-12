@@ -20,7 +20,7 @@ test.describe( 'ACF field group categories (admin)', () => {
 		await page.goto( '/wp-admin/edit.php?post_type=acf-field-group' );
 		await page.waitForLoadState( 'networkidle' );
 		await expect( page.locator( '#field-category-filter' ) ).toBeVisible();
-		await expect( page.locator( 'th.column-category, th#category' ) ).toBeVisible();
+		await expect( page.locator( 'thead th.column-category' ) ).toBeVisible();
 	} );
 
 	test( 'can create a field category term', async ( { page } ) => {
