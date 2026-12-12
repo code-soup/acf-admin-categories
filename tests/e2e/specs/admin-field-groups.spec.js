@@ -13,6 +13,7 @@ async function wpLogin( page ) {
 
 test.describe( 'ACF field group categories (admin)', () => {
 	test.beforeEach( async ( { page } ) => {
+		await page.setViewportSize( { width: 1600, height: 900 } );
 		await wpLogin( page );
 	} );
 
