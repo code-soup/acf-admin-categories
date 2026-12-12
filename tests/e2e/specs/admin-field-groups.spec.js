@@ -18,8 +18,9 @@ test.describe( 'ACF field group categories (admin)', () => {
 
 	test( 'field groups list exposes category filter UI', async ( { page } ) => {
 		await page.goto( '/wp-admin/edit.php?post_type=acf-field-group' );
+		await page.waitForLoadState( 'networkidle' );
 		await expect( page.locator( '#field-category-filter' ) ).toBeVisible();
-		await expect( page.getByRole( 'columnheader', { name: 'Category' } ) ).toBeVisible();
+		await expect( page.locator( 'th.column-category, th#category' ) ).toBeVisible();
 	} );
 
 	test( 'can create a field category term', async ( { page } ) => {

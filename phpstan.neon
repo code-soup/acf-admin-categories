@@ -1,6 +1,8 @@
 parameters:
 	level: 5
 	phpVersion: 80100
+	parallel:
+		maximumNumberOfProcesses: 1
 	paths:
 		- includes
 	excludePaths:
