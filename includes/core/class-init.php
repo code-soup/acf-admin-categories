@@ -87,6 +87,7 @@ final class Init {
 			// Check ACF dependency first.
 			if ( ! $this->is_acf_active() ) {
 				add_action( 'admin_notices', array( $this, 'acf_missing_notice' ) );
+
 				return;
 			}
 
@@ -155,8 +156,6 @@ final class Init {
 			$relative_path
 		);
 	}
-
-
 
 	/**
 	 * Set plugin constants

@@ -1,0 +1,11 @@
+parameters:
+	level: 5
+	phpVersion: 80100
+	paths:
+		- includes
+	excludePaths:
+		- includes/admin/parts/*
+	bootstrapFiles:
+		- vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+	checkMissingCallableSignature: false
+	treatPhpDocTypesAsCertain: false

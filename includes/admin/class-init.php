@@ -212,6 +212,7 @@ class Init {
 
 		if ( function_exists( 'get_current_screen' ) ) {
 			$screen = get_current_screen();
+
 			return $screen && 'edit-acf-field-group' === $screen->id;
 		}
 
@@ -229,6 +230,7 @@ class Init {
 	 */
 	public function additional_group_settings_tabs( $tabs ) {
 		$tabs['codesoup_acf_field_taxonomy'] = __( 'Field Category', 'codesoup-acf-admin-categories' );
+
 		return $tabs;
 	}
 
@@ -326,14 +328,14 @@ class Init {
 		$category_counts = $this->get_all_category_counts( $categories );
 
 		// Start building the select dropdown.
-		$select_html  = '<select name="field_category" id="field-category-filter" onchange="this.form.submit()">';
+		$select_html = '<select name="field_category" id="field-category-filter" onchange="this.form.submit()">';
 		$select_html .= '<option value="">' . esc_html__( 'All Categories', 'codesoup-acf-admin-categories' ) . '</option>';
 
 		// Add options for each category.
 		if ( ! is_wp_error( $categories ) && ! empty( $categories ) ) {
 			foreach ( $categories as $category ) {
-				$selected     = selected( $selected_category, $category->term_id, false );
-				$count        = $category_counts[ $category->term_id ] ?? 0;
+				$selected = selected( $selected_category, $category->term_id, false );
+				$count    = $category_counts[ $category->term_id ] ?? 0;
 				$select_html .= sprintf(
 					'<option value="%d" %s>%s (%d)</option>',
 					esc_attr( $category->term_id ),
@@ -367,10 +369,10 @@ class Init {
 	 * Get counts for all categories in one query.
 	 *
 	 * @since 1.0.2
-	 * @param array $categories Array of term objects.
+	 * @param array<int, object>|\WP_Error $categories Array of term objects.
 	 * @return array Associative array [term_id => count].
 	 */
-	private function get_all_category_counts( array $categories ): array {
+	private function get_all_category_counts( array|\WP_Error $categories ): array {
 		if ( empty( $categories ) || is_wp_error( $categories ) ) {
 			return array();
 		}
@@ -513,7 +515,7 @@ class Init {
 				'delete_terms' => 'manage_options',
 				'assign_terms' => 'manage_options',
 			),
-			'meta_box_cb'       => false,
+			'meta_box_cb' => false,
 		);
 
 		register_taxonomy( self::TAXONOMY_NAME, array(), $args );
@@ -585,7 +587,7 @@ class Init {
 	 * Filter field groups by category.
 	 *
 	 * @since 1.0.0
-	 * @param WP_Query $query The WP_Query object.
+	 * @param \WP_Query $query The WP_Query object.
 	 * @return void
 	 */
 	public function filter_field_groups_by_category( $query ) {
@@ -610,7 +612,6 @@ class Init {
 				}
 			}
 		}
-
 	}
 
 	/**
@@ -635,9 +636,8 @@ class Init {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET parameter for sort direction.
-		$order = isset( $_GET['order'] ) && 'desc' === strtolower( $_GET['order'] )
-			? 'DESC'
-			: 'ASC';
+		$order_param = isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : 'asc';
+		$order       = 'desc' === $order_param ? 'DESC' : 'ASC';
 
 		// Join primary category meta and term.
 		$clauses['join'] .= sprintf(
@@ -667,6 +667,7 @@ class Init {
 	 */
 	public function add_category_column( array $columns ): array {
 		$columns['category'] = __( 'Category', 'codesoup-acf-admin-categories' );
+
 		return $columns;
 	}
 
@@ -741,6 +742,7 @@ class Init {
 	 */
 	public function make_category_column_sortable( array $columns ): array {
 		$columns['category'] = 'category';
+
 		return $columns;
 	}
 }
