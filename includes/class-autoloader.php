@@ -95,6 +95,7 @@ class Autoloader {
 	private function get_file_name( string $class_name ): string {
 		if ( str_ends_with( $class_name, 'Trait' ) ) {
 			$base = substr( $class_name, 0, -5 );
+
 			return 'trait-' . $this->dashify( $base ) . '.php';
 		}
 
