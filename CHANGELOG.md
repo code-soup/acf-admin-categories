@@ -5,6 +5,29 @@ All notable changes to CodeSoup ACF Admin Categories will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- GitFlow: `develop` holds the full development tree; `master` is production-only.
+- Production manifest and `bin/sync-production-tree.sh` for zip-ready releases.
+- PHPUnit unit and integration tests, PHPStan, PHP CS Fixer, PHPCS, and Playwright E2E.
+- CI quality gates on pull requests to `develop` and `release/*` branches.
+- Draft PR production promotion workflow (replaces force-push to `master`).
+
+### Fixed
+
+- Load canonical text domain `codesoup-acf-admin-categories` so bundled translations apply.
+- Scope field-group list query hooks to the `edit-acf-field-group` screen.
+- Harden category save with `edit_post` capability check alongside the nonce.
+- Replace serialized-meta `LIKE` category filter with accurate PHP matching.
+- Wrap unused ACF filter script partial in an IIFE for valid enqueue semantics.
+- Helper version/name fallbacks when constants are unset.
+
+### Changed
+
+- Production `master` excludes tests, CI, and quality tooling (see `.deployignore`).
+
 ## [1.0.3] - 2025-04-20
 
 ### Added
