@@ -1,0 +1,37 @@
+# Applied after production-manifest paths are copied (see bin/sync-production-tree.sh).
+# https://github.com/code-soup/wp-plugin-production-deploy
+
+# Dev tooling and CI (develop / release branches only)
+.github/
+scripts/
+docs/
+.cursor/
+agent-skills/
+
+# Quality / editor config
+phpcs.xml
+.phpcs.cache
+.php-cs-fixer.dist.php
+.php-cs-fixer.cache
+phpstan.neon
+phpunit.xml.dist
+.wp-env.json
+playwright.config.js
+package.json
+package-lock.json
+.editorconfig
+.gitignore
+.gitattributes
+.deployignore
+bin/
+
+# Tests and e2e
+tests/
+
+# Composer vendor (plugin uses bundled autoloader when vendor is absent)
+vendor/
+
+# Accidental copies from develop tree
+node_modules/
+src/
+dist/

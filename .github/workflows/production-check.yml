@@ -1,0 +1,40 @@
+name: Production tree check
+
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  forbid-dev-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail if development-only paths are present
+        run: |
+          set -euo pipefail
+          forbidden=(
+            tests
+            bin
+            .github
+            phpstan.neon
+            phpcs.xml
+            phpunit.xml.dist
+            .php-cs-fixer.dist.php
+            playwright.config.js
+            .wp-env.json
+            package.json
+            composer.lock
+          )
+          found=0
+          for path in "${forbidden[@]}"; do
+            if [[ -e "${path}" ]]; then
+              echo "::error::Production branch must not contain: ${path}"
+              found=1
+            fi
+          done
+          if [[ "${found}" -ne 0 ]]; then
+            exit 1
+          fi
+          echo "OK: no forbidden development paths on this PR to master."

@@ -1,72 +1,62 @@
-# .github/workflows/prepare-production.yml
+# Promote a release or develop ref to a draft PR against master (production tree).
+# Does not force-push master; Mr B merges the draft PR after review.
 name: Prepare Production Release
 
 on:
-    workflow_dispatch: # Manual trigger only
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch to promote (e.g. release/1.1.0 or develop)
+        required: true
+        default: develop
+      version:
+        description: Semver for PR title (e.g. 1.1.0)
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
-    prepare-production:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout develop branch
-              uses: actions/checkout@v3
-              with:
-                  ref: develop
-                  fetch-depth: 0
+  promote-production:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          fetch-depth: 0
+          path: source
 
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: "22.14.0"
+      - name: Build production tree
+        run: |
+          chmod +x source/bin/sync-production-tree.sh
+          source/bin/sync-production-tree.sh source /tmp/production
 
-            - name: Setup PHP
-              uses: shivammathur/setup-php@v2
-              with:
-                  php-version: "8.1"
-                  tools: composer
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: repo
 
-            - name: Setup Git
-              run: |
-                  git config --global user.name "github-actions[bot]"
-                  git config --global user.email "github-actions[bot]@users.noreply.github.com"
+      - name: Replace workspace with production tree
+        run: |
+          cd repo
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/production/. .
 
-            - name: Install production PHP dependencies
-              run: composer install --no-dev --optimize-autoloader --no-interaction
+      - name: Open draft pull request to master
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: repo
+          branch: promote/production-${{ inputs.version }}
+          base: master
+          draft: true
+          delete-branch: true
+          title: "Release ${{ inputs.version }} → master (production tree)"
+          body: |
+            Automated production promotion from `${{ inputs.source_ref }}`.
 
-            - name: Prepare clean production directory
-              run: |
-                  # Create temporary directory for production files
-                  mkdir -p /tmp/production-release
+            **Reviewer (Mr B):** confirm version in `index.php`, `CHANGELOG.md`, and runtime constants match **${{ inputs.version }}**, then merge to publish production `master`.
 
-                  # Copy only production files
-                  # Excludes: scripts/, src/, node_modules/, phpcs.xml, .phpcs.cache, vendor/, dist/
-                  cp -r includes /tmp/production-release/
-                  cp -r .github /tmp/production-release/
-                  [ -d languages ] && cp -r languages /tmp/production-release/ || echo "No languages directory"
-                  [ -d assets ] && cp -r assets /tmp/production-release/ || echo "No assets directory"
-                  cp composer.json /tmp/production-release/
-                  cp index.php /tmp/production-release/
-                  cp run.php /tmp/production-release/
-                  cp uninstall.php /tmp/production-release/
-                  [ -f LICENSE.txt ] && cp LICENSE.txt /tmp/production-release/ || echo "No LICENSE.txt"
-                  [ -f README.md ] && cp README.md /tmp/production-release/ || echo "No README.md"
-                  [ -f CHANGELOG.md ] && cp CHANGELOG.md /tmp/production-release/ || echo "No CHANGELOG.md"
-
-            - name: Initialize production repository
-              run: |
-                  cd /tmp/production-release
-                  git init
-                  git config user.name "github-actions[bot]"
-                  git config user.email "github-actions[bot]@users.noreply.github.com"
-                  git add .
-                  git commit -m "Production release from develop - $(date +'%Y-%m-%d %H:%M:%S')"
-
-            - name: Force push to master
-              run: |
-                  cd /tmp/production-release
-                  git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-                  git push origin HEAD:master --force
-
-            - name: Clean up
-              run: |
-                  rm -rf /tmp/production-release
+            Do not merge without explicit release approval.

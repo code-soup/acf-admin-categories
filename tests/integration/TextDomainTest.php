@@ -24,7 +24,7 @@ final class TextDomainTest extends TestCase {
 		$init->set_constants(
 			array(
 				'PLUGIN_NAME'    => 'CodeSoup ACF Admin Categories',
-				'PLUGIN_VERSION' => '1.0.3',
+				'PLUGIN_VERSION' => '1.1.0',
 				'PLUGIN_PREFIX'  => 'codesoup_aac',
 			)
 		);

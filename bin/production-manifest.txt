@@ -1,0 +1,14 @@
+# Paths included on master (production) — one entry per line.
+# Directories should end with / ; files are single path segments.
+# See docs/gitflow.md in the Project store.
+
+includes/
+languages/
+assets/
+index.php
+run.php
+uninstall.php
+composer.json
+LICENSE.txt
+README.md
+CHANGELOG.md
